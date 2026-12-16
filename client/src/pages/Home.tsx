@@ -10,30 +10,43 @@ function LoadingView() {
 }
 
 function Landing() {
+  const handleSceneMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
+    const y = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
+    event.currentTarget.style.setProperty("--scene-x", `${x * 10}px`);
+    event.currentTarget.style.setProperty("--scene-y", `${y * 8}px`);
+  };
+
+  const resetScene = (event: React.PointerEvent<HTMLDivElement>) => {
+    event.currentTarget.style.setProperty("--scene-x", "0px");
+    event.currentTarget.style.setProperty("--scene-y", "0px");
+  };
+
   return (
-    <div className="landing-page landing-game" dir="rtl">
+    <div className="landing-page landing-game city-world" dir="rtl" onPointerMove={handleSceneMove} onPointerLeave={resetScene}>
       <div className="landing-grid" aria-hidden="true" />
       <header className="landing-header">
-        <Link href="/" className="brand-lockup"><img src="/assets/icons/iksim-192.png" alt="" className="brand-mark large" /><span><strong>IKSIM</strong><small>العالم الرقمي المستقل</small></span></Link>
-        <div className="landing-actions"><Link href="/login" className="text-link">تسجيل الدخول</Link><Link href="/register" className="button button-small">ابدأ اللعب <ArrowLeft size={16} /></Link></div>
+        <Link href="/" className="brand-lockup"><img src="/assets/icons/iksim-192.png" alt="" className="brand-mark large" /><span><strong>IKSIM</strong><small>مدينة إقسم الرقمية</small></span></Link>
+        <div className="landing-actions"><Link href="/login" className="text-link">دخول المدينة</Link><Link href="/register" className="button button-small">أنشئ هويتك <ArrowLeft size={16} /></Link></div>
       </header>
       <main className="landing-hero game-hero">
         <div className="hero-copy">
-          <div className="eyebrow"><span className="eyebrow-dot" /> الفصل الأول · التأسيس</div>
-          <h1>ادخل إلى<br /><em>عالم إقسم.</em></h1>
-          <p className="hero-lede">كوّن هويتك، افتح محفظتك، وابدأ رحلتك داخل عالم رقمي ينمو معك.</p>
-          <div className="hero-buttons"><Link href="/register" className="button">إنشاء هويتي <ArrowLeft size={18} /></Link><Link href="/login" className="button button-secondary">لديّ حساب</Link></div>
-          <div className="hero-trust"><LockKeyhole size={15} /> هوية ومحفظة آمنتان على الخادم</div>
+          <div className="eyebrow"><span className="eyebrow-dot" /> بوابة المدينة · متاحة الآن</div>
+          <h1>مدينتك<br /><em>تبدأ هنا.</em></h1>
+          <p className="hero-lede">ادخل إلى إقسم، ابنِ هويتك الرقمية، واكتشف مدينة تنمو مع كل مسافر جديد.</p>
+          <div className="hero-buttons"><Link href="/register" className="button">دخول المدينة <ArrowLeft size={18} /></Link><Link href="/login" className="button button-secondary">لديّ هوية</Link></div>
+          <div className="hero-trust"><LockKeyhole size={15} /> هويتك ومحفظتك محميتان داخل المدينة</div>
         </div>
         <div className="hero-art game-hero-art" aria-label="رمز IKSIM وعملة IU الرسمية">
           <div className="hero-scanline" /><div className="orbital orbital-one" /><div className="orbital orbital-two" />
           <div className="hero-emblem-wrap"><span className="emblem-ring" /><img className="hero-emblem" src="/assets/icons/iksim-512.png" alt="أيقونة تطبيق IKSIM الرسمية" /></div>
-          <div className="hero-coin-card"><OfficialIU size="standard" showAmount={false} /><div><span>عملة العالم</span><strong>IU <small>وحدة إقسم</small></strong></div></div>
+          <div className="hero-coin-card"><OfficialIU size="standard" showAmount={false} /><div><span>عملة المدينة</span><strong>IU <small>قوة اقتصادك</small></strong></div></div>
           <span className="floating-star star-a">✦</span><span className="floating-star star-b">✧</span>
         </div>
       </main>
-      <section className="landing-footer-row game-stats"><div><span className="micro-label">هويتك</span><strong>معرّف دائم</strong><p>يعرّفك داخل العالم.</p></div><div><span className="micro-label">رتبتك</span><strong>المسافر</strong><p>كل رحلة تبدأ من هنا.</p></div><div><span className="micro-label">بداية الرحلة</span><strong>100 IU</strong><p>مكافأة التفعيل المؤهلة.</p></div></section>
-      <footer className="landing-bottom"><span>© IKSIM</span><span>بوابة الدخول إلى العالم</span></footer>
+      <section className="landing-footer-row game-stats"><div><span className="micro-label">بوابتك</span><strong>مدينة نابضة</strong><p>مركز عالمك الجديد.</p></div><div><span className="micro-label">مسارك</span><strong>المسافر</strong><p>اختر طريقك داخل إقسم.</p></div><div><span className="micro-label">رصيد البداية</span><strong>100 IU</strong><p>انطلاقتك الأولى في المدينة.</p></div></section>
+      <footer className="landing-bottom"><span>© IKSIM</span><span>بوابة مدينة إقسم</span></footer>
     </div>
   );
 }
