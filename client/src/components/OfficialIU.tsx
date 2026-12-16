@@ -1,6 +1,8 @@
 import type { CSSProperties } from "react";
 
-const COIN_ASSET = "/assets/IKSIM_OFFICIAL_IU_COIN.png";
+// Both face files are derived from the same supplied two-sided IU coin master.
+const FRONT_ASSET = "/assets/IKSIM_OFFICIAL_IU_COIN_FRONT.png";
+const BACK_ASSET = "/assets/IKSIM_OFFICIAL_IU_COIN_BACK.png";
 
 type OfficialIUProps = {
   amount?: number | string;
@@ -13,10 +15,10 @@ type OfficialIUProps = {
 };
 
 const sizeStyles: Record<NonNullable<OfficialIUProps["size"]>, CSSProperties> = {
-  inline: { width: 28, height: 16 },
-  compact: { width: 38, height: 20 },
-  standard: { width: 74, height: 37 },
-  hero: { width: 176, height: 88 },
+  inline: { width: 28, height: 18 },
+  compact: { width: 40, height: 26 },
+  standard: { width: 78, height: 78 },
+  hero: { width: 182, height: 182 },
 };
 
 export default function OfficialIU({
@@ -25,7 +27,7 @@ export default function OfficialIU({
   className = "",
   showAmount = true,
   signed = "none",
-  label = "عملة IU الرسمية",
+  label = "عملة IU الرسمية ذات الوجهين",
   animated = true,
 }: OfficialIUProps) {
   const amountText = typeof amount === "number" ? amount.toLocaleString("ar-EG") : amount;
@@ -35,15 +37,11 @@ export default function OfficialIU({
   return (
     <span className={`official-iu official-iu-${size} ${className}`.trim()} dir="ltr" aria-label={label}>
       <span className={coinClass} style={{ "--coin-w": `${sizeStyles[size].width}px`, "--coin-h": `${sizeStyles[size].height}px` } as CSSProperties} aria-hidden="true">
-        <span className="official-iu-coin-face official-iu-coin-front"><img src={COIN_ASSET} alt="" /></span>
-        <span className="official-iu-coin-face official-iu-coin-back"><img src={COIN_ASSET} alt="" /></span>
+        <span className="official-iu-coin-face official-iu-coin-front"><img src={FRONT_ASSET} alt="" /></span>
+        <span className="official-iu-coin-face official-iu-coin-back"><img src={BACK_ASSET} alt="" /></span>
         <span className="official-iu-coin-edge" />
       </span>
-      {showAmount && amountText !== undefined && (
-        <strong className="official-iu-value">
-          {sign}{amountText} <small>IU</small>
-        </strong>
-      )}
+      {showAmount && amountText !== undefined && <strong className="official-iu-value">{sign}{amountText} <small>IU</small></strong>}
     </span>
   );
 }
