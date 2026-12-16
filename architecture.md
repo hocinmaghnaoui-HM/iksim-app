@@ -4,7 +4,7 @@
 IKSIM («عالم إقسم المستقل») تطبيق ويب عربي يعمل أولًا على الهاتف، يؤسس هوية المستخدم ثم يضيف اقتصاد IU محكومًا محاسبيًا. الاتجاه البصري هو فانتازيا رقمية ليلية بألوان Midnight Blue `#10172B` وRoyal Blue `#293C67` وMystic Purple `#7767B5` وSilver Mist `#AFC4DF` وMoon White `#E9EDF5`. التخطيط RTL افتراضي، والأيقونة الرسمية وصورة IU الرسمية هما الأصول الوحيدة للهوية والعملة.
 
 ## البنية التقنية
-الواجهة React + TypeScript + Vite مع Wouter وTanStack Query وtRPC. الخادم Express + tRPC، وقاعدة البيانات MySQL المُدارة مع Drizzle ORM. المصادقة صريحة عبر جداول IKSIM، وتُخزن كلمات المرور ورموز الجلسات بصيغ مجزأة فقط. PWA يملك manifest وservice worker لا يخزن API المحمية.
+الواجهة React + TypeScript + Vite مع Wouter وTanStack Query وtRPC. الخادم Express + tRPC، وقاعدة البيانات PostgreSQL المُدارة في Supabase مع Drizzle ORM وpostgres.js. المصادقة صريحة عبر جداول IKSIM، وتُخزن كلمات المرور ورموز الجلسات بصيغ مجزأة فقط. PWA يملك manifest وservice worker لا يخزن API المحمية.
 
 ## نموذج البيانات
 الجداول الأساسية هي `iksim_users` و`iksim_user_profiles` و`iksim_auth_sessions` و`iksim_wallets` و`iksim_transactions` و`iksim_audit_logs`. تمتد المحفظة في المرحلة الثانية بإحصاءات `totalEarned` و`totalSpent` و`pendingRewards` وحالة `isFrozen` وبيانات التجميد. يمتد دفتر المعاملات بمرجع وmetadata غير حساسة. يضيف `iksim_reward_rules` قواعد المكافآت القابلة للتهيئة خادميًا.
@@ -19,7 +19,10 @@ IKSIM («عالم إقسم المستقل») تطبيق ويب عربي يعمل
 إجراءات الحساب والمحفظة محمية بـ `protectedProcedure`. إجراءات Treasury تستخدم `adminProcedure` في الخادم، لذلك لا يعتمد الأمان على إخفاء الرابط أو عناصر التنقل. صفحة `/treasury` تظهر للمشرف فقط، وتعرض البحث والحساب المحدد والسجل والمؤشرات وعمليات الإضافة والخصم والتسوية والتجميد. صفحة المحفظة تعرض الإحصاءات وحالة التجميد والسجل الإلحاقي.
 
 ## الاختبارات والتشغيل
-اختبارات المرحلة الأولى تبقى مفعلة، واختبارات حدود Treasury تتحقق من رفض غير المشرف والعمليات غير المؤكدة. اختبارات التكامل المالية مشروطة ببيئة اختبار معزولة (`MANUS_WEBDEV_TEST_ACTIVE=1` مع `DATABASE_URL`) وتشمل idempotency والمكافأة والخصم غير الكافي والخصم الناجح والتدقيق. ترحيل `0002_treasury_phase_two.sql` يضيف الحقول والقواعد ويعيد حساب الإحصاءات للمحافظ القائمة.
+اختبارات المرحلة الأولى تبقى مفعلة، واختبارات حدود Treasury تتحقق من رفض غير المشرف والعمليات غير المؤكدة. اختبارات التكامل المالية مشروطة ببيئة اختبار معزولة (`MANUS_WEBDEV_TEST_ACTIVE=1` مع `DATABASE_URL`) وتشمل idempotency والمكافأة والخصم غير الكافي والخصم الناجح والتدقيق. ترحيل `drizzle-pg/0000_iksim_supabase.sql` ينشئ مخطط PostgreSQL وقاعدة مكافأة التفعيل؛ ملفات `drizzle/` القديمة محفوظة كسجل تاريخي لمخطط MySQL السابق.
 
 ## الحدود الحالية
 لا توجد تحويلات مباشرة بين المستخدمين أو عملات إضافية أو سحب أو Android APK. المرحلة الثالثة Social Tiers لا تبدأ قبل مراجعة تقرير المرحلة الثانية وموافقة المستخدم.
+
+## النشر
+مشروع Cloudflare Pages باسم `iksim` متصل بمستودع `hocinmaghnaoui-HM/iksim-app` على فرع `main`. أمر البناء هو `npm run build` ومجلد إخراج Pages هو `dist/public`. الخادم المضمّن في `dist/index.js` يحتاج Backend/Worker منفصلًا؛ Pages الحالية تخدم الواجهة الثابتة فقط ولا تشغّل Express تلقائيًا.
