@@ -2,6 +2,7 @@ import { ArrowRight, Eye, KeyRound, Mail, UserRound } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
+import OfficialIU from "@/components/OfficialIU";
 
 type AuthMode = "login" | "register";
 
@@ -57,7 +58,7 @@ export default function AuthPage({ mode }: { mode: AuthMode }) {
             {error && <div className="form-error" role="alert">{error}</div>}
             <button className="button auth-submit" type="submit" disabled={pending}>{pending ? "جارٍ التحقق…" : isRegister ? "إنشاء هويتي" : "دخول إلى إقسم"}<ArrowRight size={18} /></button>
           </form>
-          {isRegister && <div className="reward-note"><img src="/assets/IKSIM_OFFICIAL_IU_COIN.png" alt="عملة IU الرسمية" /><span>الحساب المؤهل يحصل على <strong>100 IU</strong> مرة واحدة عند التفعيل.</span></div>}
+          {isRegister && <div className="reward-note"><OfficialIU size="standard" showAmount={false} label="عملة IU الرسمية ذات الوجهين" /><span>الحساب المؤهل يحصل على <strong>100 IU</strong> مرة واحدة عند التفعيل.</span></div>}
           <p className="auth-switch">{isRegister ? "لديك حساب؟" : "مستخدم جديد؟"} <Link href={isRegister ? "/login" : "/register"}>{isRegister ? "سجّل الدخول" : "أنشئ حسابًا"}</Link></p>
           <p className="auth-legal">المرحلة الأولى لا تتضمن توثيق البريد أو استعادة كلمة المرور.</p>
         </div>

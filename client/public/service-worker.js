@@ -1,11 +1,12 @@
-const CACHE_NAME = "iksim-shell-v1";
+const CACHE_NAME = "iksim-shell-v2";
 const SHELL_URLS = [
   "/",
   "/manifest.webmanifest",
   "/assets/icons/iksim-192.png",
   "/assets/icons/iksim-512.png",
   "/assets/IKSIM_OFFICIAL_APP_ICON.png",
-  "/assets/IKSIM_OFFICIAL_IU_COIN.png",
+  "/assets/IKSIM_OFFICIAL_IU_COIN_FRONT.png",
+  "/assets/IKSIM_OFFICIAL_IU_COIN_BACK.png",
 ];
 
 self.addEventListener("install", event => {
