@@ -17,8 +17,7 @@ type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 type Metadata = Record<string, string | number | boolean | null>;
 
 function affectedRows(result: unknown): number {
-  const header = Array.isArray(result) ? result[0] : result;
-  const value = (header as { affectedRows?: unknown } | null)?.affectedRows;
+  const value = (result as { rowCount?: unknown } | null)?.rowCount;
   return typeof value === "number" ? value : Number(value ?? 0);
 }
 
@@ -120,7 +119,7 @@ export async function issueReward(input: {
         description: rule.source,
         reference: input.ruleCode,
         metadata: input.metadata ? safeMetadata(input.metadata) : null,
-      }).$returningId();
+      }).returning({ id: iksimTransactions.id });
       await insertAudit(tx, {
         actorUserId: input.actorUserId ?? null,
         subjectUserId: input.userId,
@@ -131,7 +130,7 @@ export async function issueReward(input: {
       return { applied: true, transactionId: transaction?.id ?? null, amount: rule.amount };
     });
   } catch (error) {
-    if ((error as { code?: string })?.code === "ER_DUP_ENTRY" || (error as { errno?: number })?.errno === 1062) {
+    if ((error as { code?: string })?.code === "ER_DUP_ENTRY" || (error as { code?: string })?.code === "23505" || (error as { errno?: number })?.errno === 1062) {
       const [existing] = await db.select({ id: iksimTransactions.id, amount: iksimTransactions.amount })
         .from(iksimTransactions).where(eq(iksimTransactions.idempotencyKey, input.idempotencyKey)).limit(1);
       if (existing) return { applied: false, transactionId: existing.id, amount: existing.amount };
@@ -175,7 +174,7 @@ export async function spendIU(input: {
         description: input.description.slice(0, 160),
         reference: input.reference ?? null,
         metadata: input.metadata ? safeMetadata(input.metadata) : null,
-      }).$returningId();
+      }).returning({ id: iksimTransactions.id });
       await insertAudit(tx, {
         actorUserId: input.userId,
         subjectUserId: input.userId,
@@ -186,7 +185,7 @@ export async function spendIU(input: {
       return { applied: true, transactionId: transaction?.id ?? null, amount, remainingBalance: wallet.balance - amount };
     });
   } catch (error) {
-    if ((error as { code?: string })?.code === "ER_DUP_ENTRY" || (error as { errno?: number })?.errno === 1062) {
+    if ((error as { code?: string })?.code === "ER_DUP_ENTRY" || (error as { code?: string })?.code === "23505" || (error as { errno?: number })?.errno === 1062) {
       const [existing] = await db.select({ id: iksimTransactions.id, amount: iksimTransactions.amount })
         .from(iksimTransactions).where(eq(iksimTransactions.idempotencyKey, input.idempotencyKey)).limit(1);
       if (existing) {
@@ -287,7 +286,7 @@ export async function adminWalletAction(input: {
       return { success: true, previousBalance, newBalance: nextBalance, frozen: input.operation === "freeze" ? true : input.operation === "unfreeze" ? false : wallet.isFrozen };
     });
   } catch (error) {
-    if ((error as { code?: string })?.code === "ER_DUP_ENTRY" || (error as { errno?: number })?.errno === 1062) {
+    if ((error as { code?: string })?.code === "ER_DUP_ENTRY" || (error as { code?: string })?.code === "23505" || (error as { errno?: number })?.errno === 1062) {
       const [existing] = await db.select({ id: iksimTransactions.id }).from(iksimTransactions).where(eq(iksimTransactions.idempotencyKey, input.idempotencyKey)).limit(1);
       if (existing) return { success: true, duplicate: true };
     }

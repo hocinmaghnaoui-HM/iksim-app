@@ -91,19 +91,11 @@ export function clearSessionCookie(req: Request, res: Response): void {
   res.clearCookie(SESSION_COOKIE, sessionCookieOptions(req));
 }
 
-function insertId(result: unknown): number {
-  const header = Array.isArray(result) ? result[0] : result;
-  const value = (header as { insertId?: unknown } | null)?.insertId;
-  const id = typeof value === "number" ? value : Number(value);
-  if (!Number.isSafeInteger(id) || id < 1) throw new Error("ACCOUNT_INSERT_ID_UNAVAILABLE");
-  return id;
-}
-
 function isDuplicateKey(error: unknown): boolean {
   let current: unknown = error;
   for (let depth = 0; depth < 4 && current && typeof current === "object"; depth++) {
     const item = current as { code?: unknown; errno?: unknown; cause?: unknown };
-    if (item.code === "ER_DUP_ENTRY" || item.errno === 1062) return true;
+    if (item.code === "ER_DUP_ENTRY" || item.code === "23505" || item.errno === 1062) return true;
     current = item.cause;
   }
   return false;
@@ -155,21 +147,23 @@ export async function registerAccount(input: {
     const iksimId = newIksimId();
     try {
       const userId = await db.transaction(async tx => {
-        const created = await tx.insert(iksimUsers).values({
+        const [created] = await tx.insert(iksimUsers).values({
           email: input.email,
           username: input.username,
           iksimId,
           passwordHash,
           role: "user",
-        });
-        const id = insertId(created);
+        }).returning({ id: iksimUsers.id });
+        const id = created?.id;
+        if (!id) throw new Error("ACCOUNT_INSERT_ID_UNAVAILABLE");
         await tx.insert(iksimUserProfiles).values({
           userId: id,
           displayName: input.username,
           tier: "wanderer",
         });
-        const walletResult = await tx.insert(iksimWallets).values({ userId: id, currency: "IU", balance: 0, totalEarned: 0, totalSpent: 0, pendingRewards: 0 });
-        const walletId = insertId(walletResult);
+        const [wallet] = await tx.insert(iksimWallets).values({ userId: id, currency: "IU", balance: 0, totalEarned: 0, totalSpent: 0, pendingRewards: 0 }).returning({ id: iksimWallets.id });
+        const walletId = wallet?.id;
+        if (!walletId) throw new Error("WALLET_INSERT_ID_UNAVAILABLE");
         if (reward > 0) {
           await tx.insert(iksimTransactions).values({
             userId: id,
