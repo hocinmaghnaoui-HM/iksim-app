@@ -15,6 +15,13 @@
       "when": 1797417264339,
       "tag": "0001_modern_maria_hill",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1797424945000,
+      "tag": "0002_treasury_phase_two",
+      "breakpoints": true
     }
   ]
 }

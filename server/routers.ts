@@ -1,7 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { systemRouter } from "./_core/systemRouter";
-import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
+import { adminProcedure, publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import {
   clearSessionCookie,
   createSession,
@@ -16,6 +16,18 @@ import {
   revokeSession,
   setSessionCookie,
 } from "./iksimService";
+import {
+  adminWalletAction,
+  getTreasuryMetrics,
+  getTreasuryUser,
+  getWalletOverview,
+  InsufficientBalanceError,
+  issueReward,
+  listWalletTransactions,
+  searchTreasuryUsers,
+  spendIU,
+  WalletFrozenError,
+} from "./treasuryService";
 import type { IksimUser } from "../drizzle/schema";
 
 const emailSchema = z.string().trim().email().max(320).transform(value => value.toLowerCase());
@@ -92,7 +104,43 @@ export const appRouter = router({
   }),
   wallet: router({
     me: protectedProcedure.query(({ ctx }) => getWallet(ctx.user.id)),
-    transactions: protectedProcedure.query(({ ctx }) => getTransactions(ctx.user.id)),
+    overview: protectedProcedure.query(({ ctx }) => getWalletOverview(ctx.user.id)),
+    transactions: protectedProcedure.input(z.object({ limit: z.number().int().min(1).max(100).optional() }).optional())
+      .query(({ ctx, input }) => listWalletTransactions(ctx.user.id, input?.limit ?? 100)),
+    spend: protectedProcedure.input(z.object({
+      amount: z.number().int().positive(),
+      description: z.string().trim().min(1).max(160),
+      reference: z.string().trim().max(96).optional(),
+      idempotencyKey: z.string().trim().min(8).max(96),
+      confirmed: z.literal(true),
+    })).mutation(async ({ ctx, input }) => {
+      try { return await spendIU({ ...input, userId: ctx.user.id }); }
+      catch (error) {
+        if (error instanceof WalletFrozenError) throw new TRPCError({ code: "FORBIDDEN", message: "المحفظة مجمدة مؤقتًا." });
+        if (error instanceof InsufficientBalanceError) throw new TRPCError({ code: "PRECONDITION_FAILED", message: "الرصيد غير كافٍ." });
+        throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "تعذر تنفيذ الخصم الذري." });
+      }
+    }),
+  }),
+  treasury: router({
+    search: adminProcedure.input(z.object({ query: z.string().trim().min(1).max(80) })).query(({ input }) => searchTreasuryUsers(input.query)),
+    user: adminProcedure.input(z.object({ userId: z.number().int().positive() })).query(({ input }) => getTreasuryUser(input.userId)),
+    metrics: adminProcedure.query(() => getTreasuryMetrics()),
+    action: adminProcedure.input(z.object({
+      targetUserId: z.number().int().positive(),
+      operation: z.enum(["grant", "deduct", "adjustment", "freeze", "unfreeze"]),
+      amount: z.number().int().positive().optional(),
+      reason: z.string().trim().min(5).max(240),
+      idempotencyKey: z.string().trim().min(8).max(96),
+      confirmed: z.literal(true),
+    })).mutation(async ({ ctx, input }) => {
+      try { return await adminWalletAction({ ...input, actorUserId: ctx.user.id }); }
+      catch (error) {
+        if (error instanceof WalletFrozenError) throw new TRPCError({ code: "FORBIDDEN", message: "المحفظة مجمدة ولا يمكن تعديلها." });
+        if (error instanceof InsufficientBalanceError) throw new TRPCError({ code: "PRECONDITION_FAILED", message: "لا يمكن أن يصبح الرصيد سالبًا." });
+        throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "تعذر تنفيذ العملية الإدارية." });
+      }
+    }),
   }),
 });
 

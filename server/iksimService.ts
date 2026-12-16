@@ -168,7 +168,7 @@ export async function registerAccount(input: {
           displayName: input.username,
           tier: "wanderer",
         });
-        const walletResult = await tx.insert(iksimWallets).values({ userId: id, currency: "IU", balance: 0 });
+        const walletResult = await tx.insert(iksimWallets).values({ userId: id, currency: "IU", balance: 0, totalEarned: 0, totalSpent: 0, pendingRewards: 0 });
         const walletId = insertId(walletResult);
         if (reward > 0) {
           await tx.insert(iksimTransactions).values({
@@ -181,7 +181,7 @@ export async function registerAccount(input: {
             idempotencyKey: `activation:${id}`,
             description: "مكافأة تفعيل الحساب",
           });
-          await tx.update(iksimWallets).set({ balance: reward }).where(eq(iksimWallets.id, walletId));
+          await tx.update(iksimWallets).set({ balance: reward, totalEarned: reward }).where(eq(iksimWallets.id, walletId));
         }
         await tx.insert(iksimAuditLogs).values({
           actorUserId: id,

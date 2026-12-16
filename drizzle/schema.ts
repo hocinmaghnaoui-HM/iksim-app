@@ -1,4 +1,4 @@
-import { bigint, int, mysqlEnum, mysqlTable, text, timestamp, varchar, index, uniqueIndex } from "drizzle-orm/mysql-core";
+import { bigint, boolean, int, mysqlEnum, mysqlTable, text, timestamp, varchar, index, uniqueIndex } from "drizzle-orm/mysql-core";
 
 /** Legacy starter table retained unchanged to avoid a destructive migration. */
 export const users = mysqlTable("users", {
@@ -59,6 +59,13 @@ export const iksimWallets = mysqlTable("iksim_wallets", {
   userId: int("userId").notNull().references(() => iksimUsers.id, { onDelete: "cascade" }),
   currency: varchar("currency", { length: 8 }).notNull().default("IU"),
   balance: bigint("balance", { mode: "number" }).notNull().default(0),
+  totalEarned: bigint("totalEarned", { mode: "number" }).notNull().default(0),
+  totalSpent: bigint("totalSpent", { mode: "number" }).notNull().default(0),
+  pendingRewards: bigint("pendingRewards", { mode: "number" }).notNull().default(0),
+  isFrozen: boolean("isFrozen").notNull().default(false),
+  frozenAt: timestamp("frozenAt"),
+  frozenBy: int("frozenBy").references(() => iksimUsers.id, { onDelete: "set null" }),
+  freezeReason: varchar("freezeReason", { length: 240 }),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 }, table => ({
@@ -75,10 +82,24 @@ export const iksimTransactions = mysqlTable("iksim_transactions", {
   currency: varchar("currency", { length: 8 }).notNull().default("IU"),
   idempotencyKey: varchar("idempotencyKey", { length: 96 }).notNull(),
   description: varchar("description", { length: 160 }).notNull(),
+  reference: varchar("reference", { length: 96 }),
+  metadata: text("metadata"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 }, table => ({
   idempotencyUnique: uniqueIndex("iksim_transaction_idempotency_uq").on(table.idempotencyKey),
   userCreatedIdx: index("iksim_transaction_user_created_idx").on(table.userId, table.createdAt),
+}));
+
+export const iksimRewardRules = mysqlTable("iksim_reward_rules", {
+  id: int("id").autoincrement().primaryKey(),
+  code: varchar("code", { length: 64 }).notNull(),
+  source: varchar("source", { length: 120 }).notNull(),
+  amount: bigint("amount", { mode: "number" }).notNull(),
+  enabled: boolean("enabled").notNull().default(true),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+}, table => ({
+  codeUnique: uniqueIndex("iksim_reward_rule_code_uq").on(table.code),
 }));
 
 export const iksimAuditLogs = mysqlTable("iksim_audit_logs", {

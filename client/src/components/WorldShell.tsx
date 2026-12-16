@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
-import { Home, LogOut, UserRound, WalletCards } from "lucide-react";
+import { Home, LogOut, UserRound, WalletCards, Landmark } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
 import type { PublicIksimUser } from "@/lib/iksimTypes";
 
-export type WorldSection = "home" | "profile" | "wallet";
+export type WorldSection = "home" | "profile" | "wallet" | "treasury";
 
 export default function WorldShell({
   user,
@@ -28,6 +28,7 @@ export default function WorldShell({
     { id: "home", href: "/", label: "الرئيسية", icon: Home },
     { id: "profile", href: "/profile", label: "الملف", icon: UserRound },
     { id: "wallet", href: "/wallet", label: "المحفظة", icon: WalletCards },
+    ...(user.role === "admin" ? [{ id: "treasury", href: "/treasury", label: "الخزينة", icon: Landmark }] : []),
   ] as const;
 
   return (
