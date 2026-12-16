@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { trpc } from "@/lib/trpc";
 import WorldShell from "@/components/WorldShell";
 import type { PublicIksimUser } from "@/lib/iksimTypes";
+import OfficialIU from "@/components/OfficialIU";
 
 function LoadingView() {
   return <main className="loading-screen" dir="rtl"><span className="spinner" /><p>جارٍ فتح عالم إقسم…</p></main>;
@@ -36,7 +37,7 @@ function Landing() {
           <div className="orbital orbital-one" /><div className="orbital orbital-two" />
           <img className="hero-emblem" src="/assets/icons/iksim-512.png" alt="أيقونة تطبيق IKSIM الرسمية" />
           <div className="hero-coin-card">
-            <img src="/assets/IKSIM_OFFICIAL_IU_COIN.png" alt="تصميم عملة IKSIM Units الرسمي" />
+            <OfficialIU size="standard" showAmount={false} />
             <div><span>وحدات إقسم</span><strong>IU <small>عملة العالم</small></strong></div>
           </div>
           <span className="floating-star star-a">✦</span><span className="floating-star star-b">✧</span>
@@ -60,14 +61,19 @@ function Dashboard({ user }: { user: PublicIksimUser }) {
   const balance = data.wallet.balance.toLocaleString("ar-EG");
   return (
     <WorldShell user={user} active="home">
+      <section className="world-gateway">
+        <div className="gateway-atmosphere" aria-hidden="true"><span /><span /><span /></div>
+        <div className="gateway-copy"><span className="eyebrow"><span className="eyebrow-dot" /> بوابة العالم</span><h1>أهلًا بك في إقسم، {data.profile.displayName}</h1><p>هويتك الدائمة ومحفظتك الخادمية جاهزتان لرحلتك داخل عالم إقسم.</p><div className="gateway-status"><span className="status-light" /> الهوية موثقة داخل النظام</div></div>
+        <div className="gateway-identity"><img src="/assets/icons/iksim-512.png" alt="أيقونة IKSIM الرسمية" /><div><span>معرّف إقسم الدائم</span><strong>{data.user.iksimId}</strong><small>{data.profile.tier === "wanderer" ? "المسافر · Wanderer" : data.profile.tier}</small></div></div>
+      </section>
       <section className="welcome-row">
-        <div><div className="eyebrow"><span className="eyebrow-dot" /> مساحتك الشخصية</div><h1>أهلًا بك، {data.profile.displayName}</h1><p>هذه بدايتك في عالم إقسم. هويتك ومحفظتك جاهزتان.</p></div>
+        <div><div className="eyebrow"><span className="eyebrow-dot" /> مساحتك الشخصية</div><h1>ملخص رحلتك</h1><p>هويتك ومحفظتك وسجل IU في مكان واحد.</p></div>
         <div className="id-chip"><span>معرّفك الدائم</span><strong>{data.user.iksimId}</strong></div>
       </section>
       <section className="dashboard-grid">
         <article className="balance-card">
           <div className="card-topline"><span className="micro-label">رصيد المحفظة</span><WalletCards size={19} /></div>
-          <div className="balance-content"><div><strong className="balance-number">{balance}</strong><span className="balance-code">IU</span><p>وحدات إقسم</p></div><img src="/assets/IKSIM_OFFICIAL_IU_COIN.png" alt="عملة IU الرسمية" /></div>
+          <div className="balance-content"><div><strong className="balance-number">{balance}</strong><span className="balance-code">IU</span><p>وحدات إقسم</p></div><OfficialIU size="hero" showAmount={false} /></div>
           <Link href="/wallet" className="card-link">عرض المحفظة <ArrowUpLeft size={16} /></Link>
         </article>
         <article className="tier-card">
@@ -82,7 +88,7 @@ function Dashboard({ user }: { user: PublicIksimUser }) {
         <div className="section-heading"><div><span className="micro-label">مساحتك</span><h2>الوصول السريع</h2></div><span className="section-note">أساسيات المرحلة الأولى</span></div>
         <div className="quick-grid">
           <Link href="/profile" className="quick-card"><span className="quick-icon"><Compass size={20} /></span><span><strong>ملفي الشخصي</strong><small>هويتك ورتبتك في إقسم</small></span><ArrowLeft className="quick-arrow" size={17} /></Link>
-          <Link href="/wallet" className="quick-card"><span className="quick-icon coin-icon"><img src="/assets/IKSIM_OFFICIAL_IU_COIN.png" alt="" /></span><span><strong>محفظة IU</strong><small>الرصيد وسجل المعاملات</small></span><ArrowLeft className="quick-arrow" size={17} /></Link>
+          <Link href="/wallet" className="quick-card"><span className="quick-icon coin-icon"><OfficialIU size="compact" showAmount={false} /></span><span><strong>محفظة IU</strong><small>الرصيد وسجل المعاملات</small></span><ArrowLeft className="quick-arrow" size={17} /></Link>
         </div>
       </section>
       <section className="future-section">
