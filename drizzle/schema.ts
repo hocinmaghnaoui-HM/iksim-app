@@ -1,30 +1,95 @@
-import { int, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
+import { bigint, int, mysqlEnum, mysqlTable, text, timestamp, varchar, index, uniqueIndex } from "drizzle-orm/mysql-core";
 
-/**
- * Core user table backing auth flow.
- * Extend this file with additional tables as your product grows.
- * Columns use camelCase to match both database fields and generated types.
- */
+/** Legacy starter table retained unchanged to avoid a destructive migration. */
 export const users = mysqlTable("users", {
-  /**
-   * Surrogate primary key. Auto-incremented numeric value managed by the database.
-   * Use this for relations between tables.
-   */
   id: int("id").autoincrement().primaryKey(),
-  /** Manus OAuth identifier (openId) returned from the OAuth callback. Unique per user. */
   openId: varchar("openId", { length: 64 }).notNull().unique(),
   name: text("name"),
   email: varchar("email", { length: 320 }),
   loginMethod: varchar("loginMethod", { length: 64 }),
-  /** Current Manus team role, separate from this site's role. */
   teamRole: varchar("teamRole", { length: 64 }),
   role: mysqlEnum("role", ["user", "admin"]).default("user").notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),
 });
-
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 
-// TODO: Add your tables here
+export const iksimUsers = mysqlTable("iksim_users", {
+  id: int("id").autoincrement().primaryKey(),
+  email: varchar("email", { length: 320 }).notNull(),
+  username: varchar("username", { length: 20 }).notNull(),
+  iksimId: varchar("iksimId", { length: 24 }).notNull(),
+  passwordHash: varchar("passwordHash", { length: 255 }).notNull(),
+  role: mysqlEnum("role", ["user", "admin"]).default("user").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+  lastSignedIn: timestamp("lastSignedIn"),
+}, table => ({
+  emailUnique: uniqueIndex("iksim_users_email_uq").on(table.email),
+  usernameUnique: uniqueIndex("iksim_users_username_uq").on(table.username),
+  iksimIdUnique: uniqueIndex("iksim_users_id_uq").on(table.iksimId),
+}));
+export type IksimUser = typeof iksimUsers.$inferSelect;
+
+export const iksimUserProfiles = mysqlTable("iksim_user_profiles", {
+  userId: int("userId").primaryKey().references(() => iksimUsers.id, { onDelete: "cascade" }),
+  displayName: varchar("displayName", { length: 80 }).notNull(),
+  bio: text("bio"),
+  tier: varchar("tier", { length: 32 }).notNull().default("wanderer"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export const iksimAuthSessions = mysqlTable("iksim_auth_sessions", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull().references(() => iksimUsers.id, { onDelete: "cascade" }),
+  tokenHash: varchar("tokenHash", { length: 64 }).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  expiresAt: timestamp("expiresAt").notNull(),
+  revokedAt: timestamp("revokedAt"),
+}, table => ({
+  tokenUnique: uniqueIndex("iksim_session_token_uq").on(table.tokenHash),
+  userIdx: index("iksim_session_user_idx").on(table.userId),
+}));
+
+export const iksimWallets = mysqlTable("iksim_wallets", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull().references(() => iksimUsers.id, { onDelete: "cascade" }),
+  currency: varchar("currency", { length: 8 }).notNull().default("IU"),
+  balance: bigint("balance", { mode: "number" }).notNull().default(0),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+}, table => ({
+  userUnique: uniqueIndex("iksim_wallet_user_uq").on(table.userId),
+}));
+
+export const iksimTransactions = mysqlTable("iksim_transactions", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull().references(() => iksimUsers.id, { onDelete: "cascade" }),
+  walletId: int("walletId").notNull().references(() => iksimWallets.id, { onDelete: "cascade" }),
+  kind: mysqlEnum("kind", ["activation_reward", "credit", "debit", "adjustment"]).notNull(),
+  direction: mysqlEnum("direction", ["credit", "debit"]).notNull(),
+  amount: bigint("amount", { mode: "number" }).notNull(),
+  currency: varchar("currency", { length: 8 }).notNull().default("IU"),
+  idempotencyKey: varchar("idempotencyKey", { length: 96 }).notNull(),
+  description: varchar("description", { length: 160 }).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, table => ({
+  idempotencyUnique: uniqueIndex("iksim_transaction_idempotency_uq").on(table.idempotencyKey),
+  userCreatedIdx: index("iksim_transaction_user_created_idx").on(table.userId, table.createdAt),
+}));
+
+export const iksimAuditLogs = mysqlTable("iksim_audit_logs", {
+  id: int("id").autoincrement().primaryKey(),
+  actorUserId: int("actorUserId").references(() => iksimUsers.id, { onDelete: "set null" }),
+  subjectUserId: int("subjectUserId").references(() => iksimUsers.id, { onDelete: "set null" }),
+  action: varchar("action", { length: 80 }).notNull(),
+  outcome: mysqlEnum("outcome", ["success", "failure"]).notNull(),
+  metadata: text("metadata"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, table => ({
+  subjectCreatedIdx: index("iksim_audit_subject_created_idx").on(table.subjectUserId, table.createdAt),
+  actionCreatedIdx: index("iksim_audit_action_created_idx").on(table.action, table.createdAt),
+}));

@@ -1,27 +1,20 @@
 import type { CreateExpressContextOptions } from "@trpc/server/adapters/express";
-import { sdk, type AuthenticatedUser } from "./sdk";
+import { authenticateRequest } from "../iksimService";
+import type { IksimUser } from "../../drizzle/schema";
 
 export type TrpcContext = {
   req: CreateExpressContextOptions["req"];
   res: CreateExpressContextOptions["res"];
-  user: AuthenticatedUser | null;
+  user: IksimUser | null;
+  sessionToken: string | null;
 };
 
-export async function createContext(
-  opts: CreateExpressContextOptions
-): Promise<TrpcContext> {
-  let user: AuthenticatedUser | null = null;
-
-  try {
-    user = await sdk.authenticateRequest(opts.req);
-  } catch (error) {
-    // Authentication is optional for public procedures.
-    user = null;
-  }
-
+export async function createContext(opts: CreateExpressContextOptions): Promise<TrpcContext> {
+  const auth = await authenticateRequest(opts.req);
   return {
     req: opts.req,
     res: opts.res,
-    user,
+    user: auth.user,
+    sessionToken: auth.sessionToken,
   };
 }

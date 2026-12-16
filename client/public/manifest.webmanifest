@@ -1,0 +1,18 @@
+{
+  "id": "/",
+  "name": "IKSIM — عالم إقسم المستقل",
+  "short_name": "IKSIM",
+  "description": "عالم رقمي مستقل، تبدأ رحلتك بهويتك.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#10172B",
+  "background_color": "#10172B",
+  "icons": [
+    { "src": "/assets/icons/iksim-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/icons/iksim-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
