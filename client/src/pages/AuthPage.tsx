@@ -35,7 +35,7 @@ export default function AuthPage({ mode }: { mode: AuthMode }) {
       if (isRegister) await register.mutateAsync({ email, username, password });
       else await login.mutateAsync({ email, password });
       await utils.auth.me.invalidate();
-      setLocation("/");
+      setLocation(isRegister ? "/?welcome=1" : "/");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "تعذر إكمال العملية. حاول مجددًا.");
     }

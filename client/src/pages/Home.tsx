@@ -4,6 +4,8 @@ import { trpc } from "@/lib/trpc";
 import WorldShell from "@/components/WorldShell";
 import type { PublicIksimUser } from "@/lib/iksimTypes";
 import OfficialIU from "@/components/OfficialIU";
+import FirstEchoExperience from "@/components/FirstEchoExperience";
+import { useLocation } from "wouter";
 
 function LoadingView() {
   return <main className="loading-screen" dir="rtl"><span className="spinner" /><p>جارٍ فتح عالم إقسم…</p></main>;
@@ -75,7 +77,14 @@ function Dashboard({ user }: { user: PublicIksimUser }) {
 
 export default function Home() {
   const me = trpc.auth.me.useQuery(undefined, { retry: false });
+  const [location] = useLocation();
   if (me.isLoading) return <LoadingView />;
   if (!me.data) return <Landing />;
+  const isWelcomeFlow = new URLSearchParams(location.split("?")[1] ?? "").get("welcome") === "1";
+  const firstEchoKey = `iksim:first-echo:${me.data.id}`;
+  const localProgress = typeof window !== "undefined" ? window.localStorage.getItem(firstEchoKey) : null;
+  if (isWelcomeFlow && localProgress !== "completed") {
+    return <FirstEchoExperience user={me.data} initialStage={localProgress === "gateway" ? "gateway" : "echo"} />;
+  }
   return <Dashboard user={me.data} />;
 }
