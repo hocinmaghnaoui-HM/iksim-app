@@ -29,6 +29,7 @@ import {
   WalletFrozenError,
 } from "./treasuryService";
 import type { IksimUser } from "../drizzle/schema";
+import { answerAwakening, getAwakening, startAwakening } from "./awakeningService";
 
 const emailSchema = z.string().trim().email().max(320).transform(value => value.toLowerCase());
 const usernameSchema = z.string().trim().toLowerCase().regex(/^[a-z0-9_]{3,20}$/, "استخدم 3 إلى 20 حرفًا إنجليزيًا صغيرًا أو رقمًا أو _");
@@ -119,6 +120,22 @@ export const appRouter = router({
         if (error instanceof WalletFrozenError) throw new TRPCError({ code: "FORBIDDEN", message: "المحفظة مجمدة مؤقتًا." });
         if (error instanceof InsufficientBalanceError) throw new TRPCError({ code: "PRECONDITION_FAILED", message: "الرصيد غير كافٍ." });
         throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "تعذر تنفيذ الخصم الذري." });
+      }
+    }),
+  }),
+  awakening: router({
+    get: protectedProcedure.query(({ ctx }) => getAwakening(ctx.user.id)),
+    start: protectedProcedure.mutation(({ ctx }) => startAwakening(ctx.user.id)),
+    answer: protectedProcedure.input(z.object({
+      promptIndex: z.number().int().min(0).max(20),
+      choiceId: z.string().trim().min(1).max(40),
+    })).mutation(async ({ ctx, input }) => {
+      try { return await answerAwakening(ctx.user.id, input.promptIndex, input.choiceId); }
+      catch (error) {
+        if (error instanceof Error && error.message === "AWAKENING_NOT_STARTED") throw new TRPCError({ code: "PRECONDITION_FAILED", message: "ابدأ الاختبار أولًا." });
+        if (error instanceof Error && error.message === "AWAKENING_STALE_PROMPT") throw new TRPCError({ code: "CONFLICT", message: "هذه الإجابة لم تعد صالحة. حدّث الاختبار وحاول مجددًا." });
+        if (error instanceof Error && error.message === "AWAKENING_INVALID_CHOICE") throw new TRPCError({ code: "BAD_REQUEST", message: "الإجابة غير صالحة." });
+        throw error;
       }
     }),
   }),

@@ -119,3 +119,20 @@ export const iksimAuditLogs = pgTable("iksim_audit_logs", {
   subjectCreatedIdx: index("iksim_audit_subject_created_idx").on(table.subjectUserId, table.createdAt),
   actionCreatedIdx: index("iksim_audit_action_created_idx").on(table.action, table.createdAt),
 }));
+
+export const iksimAwakeningProgress = pgTable("iksim_awakening_progress", {
+  id: serial("id").primaryKey(),
+  userId: integer("userId").notNull().references(() => iksimUsers.id, { onDelete: "cascade" }),
+  status: varchar("status", { length: 24 }).notNull().default("not_started"),
+  promptIndex: integer("promptIndex").notNull().default(0),
+  responses: text("responses").notNull().default("[]"),
+  primaryPath: varchar("primaryPath", { length: 32 }),
+  secondaryPath: varchar("secondaryPath", { length: 32 }),
+  weights: text("weights"),
+  completedAt: timestamp("completedAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().notNull(),
+}, table => ({
+  userUnique: uniqueIndex("iksim_awakening_user_uq").on(table.userId),
+  userStatusIdx: index("iksim_awakening_user_status_idx").on(table.userId, table.status),
+}));
