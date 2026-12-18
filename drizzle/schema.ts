@@ -136,3 +136,58 @@ export const iksimAwakeningProgress = pgTable("iksim_awakening_progress", {
   userUnique: uniqueIndex("iksim_awakening_user_uq").on(table.userId),
   userStatusIdx: index("iksim_awakening_user_status_idx").on(table.userId, table.status),
 }));
+
+export const iksimWorlds = pgTable("iksim_worlds", {
+  id: serial("id").primaryKey(),
+  key: varchar("key", { length: 64 }).notNull(),
+  name: varchar("name", { length: 100 }).notNull(),
+  description: text("description").notNull(),
+  status: varchar("status", { length: 24 }).notNull().default("open"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, table => ({ keyUnique: uniqueIndex("iksim_world_key_uq").on(table.key) }));
+
+export const iksimMissions = pgTable("iksim_missions", {
+  id: serial("id").primaryKey(),
+  key: varchar("key", { length: 64 }).notNull(),
+  worldKey: varchar("worldKey", { length: 64 }).notNull(),
+  title: varchar("title", { length: 140 }).notNull(),
+  description: text("description").notNull(),
+  objective: text("objective").notNull(),
+  requiredPath: varchar("requiredPath", { length: 32 }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, table => ({ keyUnique: uniqueIndex("iksim_mission_key_uq").on(table.key) }));
+
+export const iksimMissionProgress = pgTable("iksim_mission_progress", {
+  id: serial("id").primaryKey(),
+  userId: integer("userId").notNull().references(() => iksimUsers.id, { onDelete: "cascade" }),
+  missionKey: varchar("missionKey", { length: 64 }).notNull(),
+  status: varchar("status", { length: 24 }).notNull().default("available"),
+  evidence: text("evidence").notNull().default("[]"),
+  startedAt: timestamp("startedAt"),
+  completedAt: timestamp("completedAt"),
+  updatedAt: timestamp("updatedAt").defaultNow().notNull(),
+}, table => ({
+  userMissionUnique: uniqueIndex("iksim_user_mission_uq").on(table.userId, table.missionKey),
+  userStatusIdx: index("iksim_user_mission_status_idx").on(table.userId, table.status),
+}));
+
+export const iksimDiscoveries = pgTable("iksim_discoveries", {
+  id: serial("id").primaryKey(),
+  key: varchar("key", { length: 64 }).notNull(),
+  worldKey: varchar("worldKey", { length: 64 }).notNull(),
+  title: varchar("title", { length: 140 }).notNull(),
+  description: text("description").notNull(),
+  requiredPath: varchar("requiredPath", { length: 32 }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, table => ({ keyUnique: uniqueIndex("iksim_discovery_key_uq").on(table.key) }));
+
+export const iksimUserDiscoveries = pgTable("iksim_user_discoveries", {
+  id: serial("id").primaryKey(),
+  userId: integer("userId").notNull().references(() => iksimUsers.id, { onDelete: "cascade" }),
+  discoveryKey: varchar("discoveryKey", { length: 64 }).notNull(),
+  interpretation: text("interpretation"),
+  discoveredAt: timestamp("discoveredAt").defaultNow().notNull(),
+}, table => ({
+  userDiscoveryUnique: uniqueIndex("iksim_user_discovery_uq").on(table.userId, table.discoveryKey),
+  userDiscoveryIdx: index("iksim_user_discovery_idx").on(table.userId, table.discoveredAt),
+}));

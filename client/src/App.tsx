@@ -7,6 +7,7 @@ import ProfilePage from "@/pages/ProfilePage";
 import WalletPage from "@/pages/WalletPage";
 import TreasuryPage from "@/pages/TreasuryPage";
 import AwakeningPage from "@/pages/AwakeningPage";
+import ExplorationPage from "@/pages/ExplorationPage";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
@@ -20,6 +21,7 @@ function Router() {
     <Route path="/wallet" component={WalletPage} />
     <Route path="/treasury" component={TreasuryPage} />
     <Route path="/awakening" component={AwakeningPage} />
+    <Route path="/exploration" component={ExplorationPage} />
     <Route path="/404" component={NotFound} />
     <Route component={NotFound} />
   </Switch>;

@@ -30,6 +30,7 @@ import {
 } from "./treasuryService";
 import type { IksimUser } from "../drizzle/schema";
 import { answerAwakening, getAwakening, startAwakening } from "./awakeningService";
+import { completeMission, discoverNext, getExplorationOverview, startMission } from "./explorationService";
 
 const emailSchema = z.string().trim().email().max(320).transform(value => value.toLowerCase());
 const usernameSchema = z.string().trim().toLowerCase().regex(/^[a-z0-9_]{3,20}$/, "استخدم 3 إلى 20 حرفًا إنجليزيًا صغيرًا أو رقمًا أو _");
@@ -135,6 +136,33 @@ export const appRouter = router({
         if (error instanceof Error && error.message === "AWAKENING_NOT_STARTED") throw new TRPCError({ code: "PRECONDITION_FAILED", message: "ابدأ الاختبار أولًا." });
         if (error instanceof Error && error.message === "AWAKENING_STALE_PROMPT") throw new TRPCError({ code: "CONFLICT", message: "هذه الإجابة لم تعد صالحة. حدّث الاختبار وحاول مجددًا." });
         if (error instanceof Error && error.message === "AWAKENING_INVALID_CHOICE") throw new TRPCError({ code: "BAD_REQUEST", message: "الإجابة غير صالحة." });
+        throw error;
+      }
+    }),
+  }),
+  exploration: router({
+    overview: protectedProcedure.query(({ ctx }) => getExplorationOverview(ctx.user.id)),
+    startMission: protectedProcedure.input(z.object({ missionKey: z.string().trim().min(1).max(64) })).mutation(async ({ ctx, input }) => {
+      try { return await startMission(ctx.user.id, input.missionKey); }
+      catch (error) {
+        if (error instanceof Error && error.message === "AWAKENING_REQUIRED") throw new TRPCError({ code: "PRECONDITION_FAILED", message: "أكمل اختبار الاستيقاظ أولًا." });
+        if (error instanceof Error && error.message === "MISSION_LOCKED") throw new TRPCError({ code: "FORBIDDEN", message: "هذه المهمة لا تستجيب لمسارك الحالي." });
+        throw error;
+      }
+    }),
+    completeMission: protectedProcedure.input(z.object({ missionKey: z.string().trim().min(1).max(64), evidence: z.array(z.string().trim().min(1).max(80)).max(5) })).mutation(async ({ ctx, input }) => {
+      try { return await completeMission(ctx.user.id, input.missionKey, input.evidence); }
+      catch (error) {
+        if (error instanceof Error && error.message === "MISSION_NOT_STARTED") throw new TRPCError({ code: "PRECONDITION_FAILED", message: "ابدأ المهمة قبل تسجيل إنجازها." });
+        if (error instanceof Error && error.message === "MISSION_LOCKED") throw new TRPCError({ code: "FORBIDDEN", message: "هذه المهمة لا تستجيب لمسارك الحالي." });
+        throw error;
+      }
+    }),
+    discover: protectedProcedure.mutation(async ({ ctx }) => {
+      try { return await discoverNext(ctx.user.id); }
+      catch (error) {
+        if (error instanceof Error && error.message === "AWAKENING_REQUIRED") throw new TRPCError({ code: "PRECONDITION_FAILED", message: "أكمل اختبار الاستيقاظ أولًا." });
+        if (error instanceof Error && error.message === "NO_DISCOVERY_AVAILABLE") throw new TRPCError({ code: "NOT_FOUND", message: "لا يوجد اكتشاف جديد متاح لمسارك الآن." });
         throw error;
       }
     }),
