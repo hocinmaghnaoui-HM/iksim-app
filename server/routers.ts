@@ -31,6 +31,7 @@ import {
 import type { IksimUser } from "../drizzle/schema";
 import { answerAwakening, getAwakening, startAwakening } from "./awakeningService";
 import { completeMission, discoverNext, getExplorationOverview, startMission } from "./explorationService";
+import { completeWorldNode, getWorldMapState } from "./worldService";
 
 const emailSchema = z.string().trim().email().max(320).transform(value => value.toLowerCase());
 const usernameSchema = z.string().trim().toLowerCase().regex(/^[a-z0-9_]{3,20}$/, "استخدم 3 إلى 20 حرفًا إنجليزيًا صغيرًا أو رقمًا أو _");
@@ -163,6 +164,17 @@ export const appRouter = router({
       catch (error) {
         if (error instanceof Error && error.message === "AWAKENING_REQUIRED") throw new TRPCError({ code: "PRECONDITION_FAILED", message: "أكمل اختبار الاستيقاظ أولًا." });
         if (error instanceof Error && error.message === "NO_DISCOVERY_AVAILABLE") throw new TRPCError({ code: "NOT_FOUND", message: "لا يوجد اكتشاف جديد متاح لمسارك الآن." });
+        throw error;
+      }
+    }),
+  }),
+  world: router({
+    getMapState: protectedProcedure.query(({ ctx }) => getWorldMapState(ctx.user.id)),
+    completeNode: protectedProcedure.input(z.object({ nodeId: z.string().trim().min(1).max(64) })).mutation(async ({ ctx, input }) => {
+      try { return await completeWorldNode(ctx.user.id, input.nodeId); }
+      catch (error) {
+        if (error instanceof Error && error.message === "WORLD_NODE_LOCKED") throw new TRPCError({ code: "FORBIDDEN", message: "هذه البوابة مغلقة حاليًا." });
+        if (error instanceof Error && error.message === "WORLD_NODE_NOT_FOUND") throw new TRPCError({ code: "NOT_FOUND", message: "العقدة غير موجودة." });
         throw error;
       }
     }),

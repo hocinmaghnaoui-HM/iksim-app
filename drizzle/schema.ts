@@ -191,3 +191,14 @@ export const iksimUserDiscoveries = pgTable("iksim_user_discoveries", {
   userDiscoveryUnique: uniqueIndex("iksim_user_discovery_uq").on(table.userId, table.discoveryKey),
   userDiscoveryIdx: index("iksim_user_discovery_idx").on(table.userId, table.discoveredAt),
 }));
+
+export const iksimWorldNodeProgress = pgTable("iksim_world_node_progress", {
+  id: serial("id").primaryKey(),
+  userId: integer("userId").notNull().references(() => iksimUsers.id, { onDelete: "cascade" }),
+  nodeId: varchar("nodeId", { length: 64 }).notNull(),
+  status: varchar("status", { length: 24 }).notNull().default("completed"),
+  completedAt: timestamp("completedAt").defaultNow().notNull(),
+}, table => ({
+  userNodeUnique: uniqueIndex("iksim_user_world_node_uq").on(table.userId, table.nodeId),
+  userNodeIdx: index("iksim_user_world_node_idx").on(table.userId, table.completedAt),
+}));
