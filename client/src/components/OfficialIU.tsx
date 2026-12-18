@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 
-// Both face files are derived from the same supplied two-sided IU coin master.
+// IU is one physical coin. The two supplied images are layered as its front and back.
 const FRONT_ASSET = "/assets/IKSIM_OFFICIAL_IU_COIN_FRONT.png";
 const BACK_ASSET = "/assets/IKSIM_OFFICIAL_IU_COIN_BACK.png";
 

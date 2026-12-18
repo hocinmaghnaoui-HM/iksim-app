@@ -33,6 +33,17 @@ export default function WorldShell({
 
   return (
     <div className="world-shell" dir="rtl">
+      <div className="world-ambient" aria-hidden="true">
+        <div className="ambient-grid" />
+        <div className="ambient-glow ambient-glow-one" />
+        <div className="ambient-glow ambient-glow-two" />
+        <img className="ambient-logo" src="/assets/icons/iksim-512.png" alt="" />
+        <span className="ambient-orbit ambient-orbit-one" />
+        <span className="ambient-orbit ambient-orbit-two" />
+        <span className="ambient-particle particle-one" />
+        <span className="ambient-particle particle-two" />
+        <span className="ambient-particle particle-three" />
+      </div>
       <header className="app-header">
         <Link href="/" className="brand-lockup" aria-label="IKSIM — الرئيسية">
           <img src="/assets/icons/iksim-192.png" alt="" className="brand-mark" />

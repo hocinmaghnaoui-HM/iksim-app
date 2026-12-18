@@ -28,6 +28,7 @@ function Landing() {
   return (
     <div className="landing-page landing-game city-world" dir="rtl" onPointerMove={handleSceneMove} onPointerLeave={resetScene}>
       <div className="landing-grid" aria-hidden="true" />
+      <div className="landing-ambient" aria-hidden="true"><img src="/assets/icons/iksim-512.png" alt="" /><span /><span /><span /></div>
       <header className="landing-header">
         <Link href="/" className="brand-lockup"><img src="/assets/icons/iksim-192.png" alt="" className="brand-mark large" /><span><strong>IKSIM</strong><small>مدينة إقسم الرقمية</small></span></Link>
         <div className="landing-actions"><Link href="/login" className="text-link">دخول المدينة</Link><Link href="/register" className="button button-small">أنشئ هويتك <ArrowLeft size={16} /></Link></div>
