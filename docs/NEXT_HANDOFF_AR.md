@@ -31,7 +31,15 @@ docs/IKSIM_AGENT_WORKFLOW.md
 - إضافة وثيقة فريق الوكلاء ومسار الموافقات إلى `docs/IKSIM_AGENT_WORKFLOW.md`.
 - إضافة هذه الملاحظة إلى `docs/NEXT_HANDOFF_AR.md`.
 - لا توجد تغييرات على منطق Wallet أو IU أو Treasury.
-- لا توجد أصول جديدة مدمجة في `client/public`.
+- تمت إضافة أصول World Map المنتقاة إلى `client/public/assets/iksim/world-map/`:
+  - خلفيتا Desktop وMobile.
+  - `gate-locked-seal.svg` للبوابات المقفلة.
+  - `gate-open-aura.svg` للبوابات المفتوحة.
+  - `quest-marker-pulse.svg` للمهام غير المكتملة.
+- تم ربط الأصول في `BootScene.ts` و`WorldMapScene.ts` مع إبقاء صور العوالم الأخرى خارج Runtime إلى حين اعتماد mapping نهائي.
+- تم استبدال `window.alert` بإشعار RTL قابل للوصول عبر `role="status"` و`aria-live="polite"`.
+- لا توجد تغييرات على منطق Wallet أو IU أو Treasury.
+- نجحت الفحوص: `pnpm check`، و`pnpm test` (118 ناجحاً و7 متجاوزة من 125)، و`pnpm build`، و`git diff --check`.
 
 ## الخطوة التالية
 
@@ -45,10 +53,10 @@ World Map Node Detail
 
 1. تثبيت عقدة `Feature Brief`.
 2. تحويل لوحة التفاصيل الحالية إلى تجربة تفصيل واضحة على الهاتف، أو إضافة Modal إذا أثبت الاختبار الحاجة إليه.
-3. استبدال `window.alert` برسالة واجهة RTL قابلة للوصول عند النقر على بوابة مقفلة.
+3. مراجعة مظهر الأصول على Desktop وMobile، خصوصاً موضع الخلفية ومؤشر المهمة فوق العقدة.
 4. الحفاظ على `world.getMapState` و`world.completeNode` كمصدر الخادم.
 5. عدم منح IU أو تعديل Wallet عند إكمال العقدة.
-6. اختيار نسخة واحدة فقط من خلفيات الخريطة المكررة قبل إدخال أصول جديدة.
+6. اختيار mapping نهائي لصور العوالم قبل نسخها من حزم الأصول الأخرى.
 7. تشغيل:
 
 ```bash

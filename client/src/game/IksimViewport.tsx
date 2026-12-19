@@ -5,7 +5,7 @@ import type { WorldMapPayload } from "./types";
 import BootScene from "./scenes/BootScene";
 import WorldMapScene from "./scenes/WorldMapScene";
 
-export default function IksimViewport({ payload, onWorldSelect, onLockedClick }: { payload: WorldMapPayload; onWorldSelect: (worldId: string) => void; onLockedClick: (hint: string) => void }) {
+export default function IksimViewport({ payload, onWorldSelect, onLockedClick }: { payload: WorldMapPayload; onWorldSelect: (worldId: string) => void; onLockedClick: (worldId: string, hint: string) => void }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const gameRef = useRef<Phaser.Game | null>(null);
   const callbacksRef = useRef({ onWorldSelect, onLockedClick });
@@ -15,7 +15,7 @@ export default function IksimViewport({ payload, onWorldSelect, onLockedClick }:
     const host = hostRef.current;
     if (!host) return;
     const onSelect = ({ worldId }: { worldId: string }) => callbacksRef.current.onWorldSelect(worldId);
-    const onLocked = ({ hintAr }: { hintAr: string }) => callbacksRef.current.onLockedClick(hintAr);
+    const onLocked = ({ worldId, hintAr }: { worldId: string; hintAr: string }) => callbacksRef.current.onLockedClick(worldId, hintAr);
     const config: Phaser.Types.Core.GameConfig = {
       type: Phaser.AUTO,
       parent: host,

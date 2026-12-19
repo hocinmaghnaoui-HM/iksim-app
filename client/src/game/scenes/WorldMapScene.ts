@@ -18,6 +18,11 @@ export default class WorldMapScene extends Phaser.Scene {
   create() {
     this.cameras.main.setBackgroundColor("#080d1d");
     this.mapRoot = this.add.container(0, 0);
+    const backgroundKey = this.scale.width < 700 ? "world-map-bg-mobile" : "world-map-bg-desktop";
+    const background = this.add.image(MAP_WIDTH / 2, MAP_HEIGHT / 2, backgroundKey)
+      .setDisplaySize(MAP_WIDTH, MAP_HEIGHT)
+      .setAlpha(0.58);
+    this.mapRoot.add(background);
     this.mapGraphics = this.add.graphics();
     this.mapRoot.add(this.mapGraphics);
     this.nodeLayer = this.add.container(0, 0);
@@ -65,9 +70,19 @@ export default class WorldMapScene extends Phaser.Scene {
     const glow = this.add.circle(0, 0, radius + 15, node.unlocked ? 0x7767b5 : 0x33415f, node.unlocked ? 0.12 : 0.08);
     const ring = this.add.circle(0, 0, radius, node.unlocked ? 0x1d2b54 : 0x151e36, 0.98);
     ring.setStrokeStyle(2, node.unlocked ? 0x9a8bea : 0x61708d, node.unlocked ? 0.9 : 0.5);
+    const gate = this.add.image(0, 0, node.unlocked ? "gate-open-aura" : "gate-locked-seal")
+      .setDisplaySize(radius * 2.15, radius * 2.15)
+      .setAlpha(node.unlocked ? 0.82 : 0.9);
     const label = this.add.text(0, radius + 15, node.nameAr, { color: node.unlocked ? "#e9edf5" : "#7f90ae", fontFamily: "Tajawal, sans-serif", fontSize: "16px", align: "center", rtl: true }).setOrigin(0.5, 0);
     const count = this.add.text(0, 2, `${node.completedQuests}/${node.questCount}`, { color: node.unlocked ? "#cfc4ff" : "#71809e", fontFamily: "Tajawal, sans-serif", fontSize: "13px" }).setOrigin(0.5);
-    group.add([glow, ring, count, label]);
+    const hasOpenQuest = node.unlocked && node.completedQuests < node.questCount;
+    const questMarker = hasOpenQuest
+      ? this.add.image(radius - 4, -radius + 4, "quest-marker-pulse").setDisplaySize(24, 24)
+      : undefined;
+    group.add([glow, ring, gate, count, label, ...(questMarker ? [questMarker] : [])]);
+    if (questMarker) {
+      this.tweens.add({ targets: questMarker, alpha: 0.35, scale: 0.8, duration: 900, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
+    }
     group.on("pointerover", () => ring.setStrokeStyle(3, 0x71d7e4, 1));
     group.on("pointerout", () => ring.setStrokeStyle(2, node.unlocked ? 0x9a8bea : 0x61708d, node.unlocked ? 0.9 : 0.5));
     group.on("pointerup", () => {

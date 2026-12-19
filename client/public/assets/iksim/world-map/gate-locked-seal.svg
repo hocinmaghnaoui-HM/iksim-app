@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F8E5A5"/><stop offset=".48" stop-color="#C99B42"/><stop offset="1" stop-color="#70491D"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<circle cx="128" cy="128" r="104" fill="#090C14" fill-opacity=".58" stroke="url(#gold)" stroke-width="3"/>
+<circle cx="128" cy="128" r="91" fill="none" stroke="#7767B5" stroke-width="1.5" stroke-dasharray="5 8"/>
+<path d="M128 34 146 56 128 69 110 56zM128 187 146 200 128 222 110 200zM34 128 56 110 69 128 56 146zM187 128 200 110 222 128 200 146z" fill="url(#gold)"/>
+<g fill="none" stroke="url(#gold)" stroke-width="8" stroke-linecap="round" filter="url(#glow)"><path d="M91 117V91a37 37 0 0 1 74 0v26"/><rect x="73" y="112" width="110" height="83" rx="12" fill="#171526" fill-opacity=".9"/><path d="M128 143v23"/></g>
+<circle cx="128" cy="141" r="8" fill="#F8E5A5"/>
+</svg>
