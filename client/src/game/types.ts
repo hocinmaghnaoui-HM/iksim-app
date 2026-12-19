@@ -30,4 +30,5 @@ export type GameToReactEvents = {
 export type ReactToGameEvents = {
   "map:sync": WorldMapPayload;
   "audio:set-muted": { muted: boolean };
+  "map:zoom": { direction: "in" | "out" | "reset" };
 };
