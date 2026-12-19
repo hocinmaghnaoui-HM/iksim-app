@@ -1,5 +1,9 @@
 # مراجع IKSIM
 
+## مستودعات وأدوات الألعاب مفتوحة المصدر
+
+- `docs/OPEN_SOURCE_GAME_RESOURCES.md`
+
 ## وثائق المشروع الحالية
 
 - `docs/world/IKSIM_WORLD_LORE.md`
