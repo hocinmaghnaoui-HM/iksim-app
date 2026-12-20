@@ -12,9 +12,11 @@ const queryClient = new QueryClient({
   },
 });
 
+const trpcUrl = import.meta.env.VITE_IKSIM_API_URL || "https://ziqwgctltzfiiivilqau.supabase.co/functions/v1/iksim-api";
+
 const trpcClient = trpc.createClient({
   links: [httpBatchLink({
-    url: "/api/trpc",
+    url: trpcUrl,
     transformer: superjson,
     fetch(input, init) {
       return globalThis.fetch(input, { ...(init ?? {}), credentials: "include" });
